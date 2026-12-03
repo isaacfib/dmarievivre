@@ -367,3 +367,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .hero-art .dot{width:30px;height:30px;border-radius:50%;background:#2f9bf0;left:-10px;top:22%}
 .hero-art .sq{width:40px;height:40px;border-radius:11px;background:#7b5cf0;right:-8px;bottom:22%;transform:rotate(14deg)}
 @media(max-width:699px){.hero-art .star{right:-4px}.hero-art .dot{left:-4px}.hero-art .sq{right:-4px}.hero-art .pill-tag{font-size:.8rem;padding:10px 14px;left:12px;bottom:12px}.brand .logo{height:54px}}
+
+/* video cards with thumbnails */
+.vcard h3{margin:12px 0 0;font-size:1.05rem;color:#fff}
+.yt{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:var(--r);overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#2c2870,#1f1c52);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.yt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.yt:hover img{transform:scale(1.04)}
+.yt::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(31,28,82,.7),rgba(31,28,82,.05) 60%)}
+.yt .play{position:absolute;z-index:2;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--brand);display:grid;place-items:center;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.yt .play .ico{width:26px;height:26px}
+.yt .vtag{position:absolute;z-index:2;left:12px;top:12px;background:#fff;color:var(--ink);font:700 .72rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
+.vcard iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--r);display:block}

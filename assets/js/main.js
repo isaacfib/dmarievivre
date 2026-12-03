@@ -216,8 +216,7 @@
   if (nf) nf.addEventListener('submit', function (e) { e.preventDefault(); var fl = {}; $$('input[name]', nf).forEach(function (el) { if (!el.closest('.hp') && el.value) fl[el.name] = el.value; }); send(nf, 'Notify me: Kidspray Fun Art – ' + fl.Name, fl); });
 
   /* lazy video */
-  var vb = $('#ytplay');
-  if (vb) vb.addEventListener('click', function () { var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/glQ0uyShjLg?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'Ms. Mary in conversation'; vb.replaceWith(f); });
+  $$('.yt').forEach(function (b) { b.addEventListener('click', function () { var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-id') + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = b.getAttribute('data-title') || 'Video'; b.replaceWith(f); }); });
 
   /* ---------- PWA ---------- */
   var deferred;
