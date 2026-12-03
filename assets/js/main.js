@@ -215,6 +215,31 @@
   var nf = $('#notify');
   if (nf) nf.addEventListener('submit', function (e) { e.preventDefault(); var fl = {}; $$('input[name]', nf).forEach(function (el) { if (!el.closest('.hp') && el.value) fl[el.name] = el.value; }); send(nf, 'Notify me: Kidspray Fun Art – ' + fl.Name, fl); });
 
+  /* Only real LinkedIn HTTPS URLs may become profile/company links. */
+  function linkedinURL(value) {
+    try { var u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password && (u.hostname === 'linkedin.com' || u.hostname.endsWith('.linkedin.com')) ? u.href : ''; } catch (e) { return ''; }
+  }
+  function photoURL(value) {
+    if (!value) return '';
+    try { var u = new URL(value, document.baseURI); return /^(https?:)$/.test(u.protocol) && !u.username && !u.password ? u.href : ''; } catch (e) { return ''; }
+  }
+  /* linkedin company link */
+  $$('[data-li]').forEach(function (el) { var url = linkedinURL(CFG.linkedin); if (url) { el.href = url; el.rel = 'noopener noreferrer'; el.hidden = false; } });
+
+  /* team page */
+  var tg = $('#team-grid');
+  if (tg) fetch(CFG.base + 'assets/data/team.json').then(function (r) { return r.json(); }).then(function (d) {
+    var esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    tg.innerHTML = d.members.map(function (m) {
+      var ini = m.placeholder ? '' : m.name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('');
+      var photo = photoURL(m.photo), profile = linkedinURL(m.linkedin);
+      var ph = photo ? '<img src="' + esc(photo) + '" alt="' + esc(m.name) + '" loading="lazy" onerror="this.remove()">' : '';
+      var li = profile ? '<a class="li" href="' + esc(profile) + '" rel="noopener noreferrer" aria-label="' + esc(m.name) + ' on LinkedIn">in LinkedIn</a>' : (m.placeholder ? '<span class="li off">LinkedIn link to come</span>' : '');
+      return '<article class="member rv' + (m.placeholder ? ' ph-card' : '') + '"><div class="mphoto">' + ph + '<span class="ini">' + (m.placeholder ? '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>' : esc(ini)) + '</span></div><h3>' + esc(m.name) + '</h3><p class="role">' + esc(m.role) + '</p><p class="bio">' + esc(m.bio) + '</p>' + li + '</article>';
+    }).join('');
+    $$('.member.rv').forEach(function (el) { el.classList.add('in'); });
+  });
+
   /* lazy video */
   $$('.yt').forEach(function (b) { b.addEventListener('click', function () { var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-id') + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = b.getAttribute('data-title') || 'Video'; b.replaceWith(f); }); });
 

@@ -1,0 +1,69 @@
+{
+ "_help": "Edit this file to update the Meet the Team page. For each person: name, role, bio (short), photo (path such as assets/images/team/amaka.jpg, 4:5 portrait), linkedin (full profile URL). Set placeholder to false once real details are added. Delete any person you do not need.",
+ "members": [
+  {
+   "name": "Mary Okunloye (Ms. Mary)",
+   "role": "Founder and Lead Facilitator",
+   "bio": "Educational Psychologist and Consultant who founded the Hub on one belief: every child carries a unique light.",
+   "photo": "assets/images/photos/mary.jpg",
+   "linkedin": "",
+   "placeholder": false
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  },
+  {
+   "name": "Name to come",
+   "role": "Role at the Hub",
+   "bio": "A short line about this team member and what they love about teaching here (20 to 30 words).",
+   "photo": "",
+   "linkedin": "",
+   "placeholder": true
+  }
+ ]
+}
