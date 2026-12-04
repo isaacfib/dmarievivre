@@ -16,7 +16,60 @@
   if (CFG.showPlaceholders === false) document.documentElement.classList.add('no-ph');
 
   /* real photos replace placeholders automatically when the file exists */
-  $$('[data-photo]').forEach(function (f) { var im = new Image(); im.onload = function () { im.alt = f.getAttribute('data-alt') || ''; im.loading = 'lazy'; im.decoding = 'async'; f.innerHTML = ''; f.appendChild(im); f.classList.add('loaded'); }; im.src = f.getAttribute('data-photo'); });
+  /* Reconcile on image load, not a timeout: slow or missing slides never rotate in. */
+  var hs = $$('.hero-photo'), hd = $('.hero-dots'), art = $('.hero-art');
+  var live = [], dots = [], current = null, timer = null, hovering = false, focused = false;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function playHero() {
+    clearInterval(timer);
+    if (live.length > 1 && !motion.matches && !hovering && !focused && !document.hidden) {
+      timer = setInterval(function () { showHero((live.indexOf(current) + 1) % live.length); }, 5500);
+    }
+  }
+  function showHero(i) {
+    current = live[i];
+    hs.forEach(function (f) { f.classList.toggle('on', f === current); f.setAttribute('aria-hidden', f === current ? 'false' : 'true'); });
+    dots.forEach(function (b, k) { b.classList.toggle('on', live[k] === current); b.setAttribute('aria-current', live[k] === current ? 'true' : 'false'); });
+  }
+  function syncHero() {
+    if (!hd) return;
+    live = hs.filter(function (f) { return f.classList.contains('loaded'); });
+    hd.innerHTML = '';
+    dots = live.map(function (f, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Show photo ' + (i + 1));
+      b.addEventListener('click', function () { showHero(i); playHero(); }); hd.appendChild(b); return b;
+    });
+    hd.hidden = live.length < 2;
+    if (live.length) showHero(Math.max(0, live.indexOf(current)));
+    playHero();
+  }
+  if (art && hd) {
+    art.addEventListener('mouseenter', function () { hovering = true; playHero(); });
+    art.addEventListener('mouseleave', function () { hovering = false; playHero(); });
+    art.addEventListener('focusin', function () { focused = true; playHero(); });
+    art.addEventListener('focusout', function (e) { focused = art.contains(e.relatedTarget); playHero(); });
+    art.addEventListener('keydown', function (e) {
+      if (!live.length || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
+      e.preventDefault();
+      var i = e.key === 'Home' ? 0 : e.key === 'End' ? live.length - 1 : (live.indexOf(current) + (e.key === 'ArrowRight' ? 1 : -1) + live.length) % live.length;
+      showHero(i); dots[i].focus(); playHero();
+    });
+    var touchX = null;
+    art.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    art.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - touchX;
+      if (touchX !== null && Math.abs(dx) > 40 && live.length > 1) { showHero((live.indexOf(current) + (dx < 0 ? 1 : -1) + live.length) % live.length); playHero(); }
+      touchX = null;
+    }, { passive: true });
+    motion.addEventListener('change', playHero);
+    document.addEventListener('visibilitychange', playHero);
+  }
+  $$('[data-photo]').forEach(function (f) {
+    var im = new Image();
+    im.onload = function () { im.alt = f.getAttribute('data-alt') || ''; im.decoding = 'async'; f.innerHTML = ''; f.appendChild(im); f.classList.add('loaded'); if (f.classList.contains('hero-photo')) syncHero(); };
+    im.onerror = function () { if (f.classList.contains('hero-photo')) syncHero(); };
+    im.src = f.getAttribute('data-photo');
+  });
 
   /* Hub email links are filled from config.js */
   $$('[data-mail]').forEach(function (a) { if (CFG.email && CFG.email.indexOf('@') > 0 && CFG.email.indexOf('SET-') !== 0) { a.href = 'mailto:' + CFG.email; a.textContent = a.textContent || CFG.email; } else { a.removeAttribute('href'); a.textContent = a.textContent || 'Email us via the enquiry form'; } });
