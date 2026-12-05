@@ -462,7 +462,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .car.t .car-slide::after{display:none}
 @media(min-width:700px){.car.t .car-slide{flex-basis:calc((100% - 14px)/2)}}
 @media(min-width:1000px){.car.t .car-slide{flex-basis:calc((100% - 28px)/3)}}
-.car.t .tq{height:100%}
+.car.t .tq{height:auto;min-height:250px;display:flex;flex-direction:column;padding:28px;background:#fff;border:1px solid var(--line,#e8e4dc);border-radius:24px}
+.car.t .tq blockquote{margin:0 0 24px;padding:0;flex:1;font-size:1.05rem;line-height:1.7;color:var(--ink-2);overflow-wrap:anywhere}
+.car.t .tq blockquote p{margin:0}
+.car.t .tq figcaption{position:static;inset:auto;margin-top:auto;color:var(--ink);text-shadow:none;font-size:.95rem;font-weight:400;line-height:1.5}
+.car.t .tq figcaption strong{display:block;font-weight:700}
+.car.t .tq figcaption br{display:none}
+.car.t .tq figcaption .muted{display:block;margin-top:4px;font-size:.88rem}
 .nextup+.btn-row,.more-row{display:flex;justify-content:center;margin-top:22px}
 .no-ph .tbd{display:none}
 .tbd{display:inline-block;border:1.5px dashed #f0b98a;background:#fff3e6;color:var(--brand-d);border-radius:8px;padding:2px 10px;font-weight:600}
