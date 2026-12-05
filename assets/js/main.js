@@ -104,7 +104,7 @@
   var jump = $$('.jump a');
   if (jump.length && 'IntersectionObserver' in window) {
     var secs = jump.map(function (a) { return $(a.getAttribute('href')); }).filter(Boolean);
-    var jo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { jump.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); }); var on = $('.jump a.on'); on && on.scrollIntoView({ inline: 'center', block: 'nearest' }); } }); }, { rootMargin: '-30% 0px -60% 0px' });
+    var jo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var cur = null; jump.forEach(function (a) { var on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on); if (on) cur = a; }); var bar = cur && cur.parentNode; if (bar && bar.scrollWidth > bar.clientWidth) { var l = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2; bar.scrollTo({ left: Math.max(0, l), behavior: 'auto' }); } }); }, { rootMargin: '-30% 0px -60% 0px' });
     secs.forEach(function (s) { jo.observe(s); });
   }
 
@@ -210,6 +210,22 @@
     var img = b.cover ? '<img src="' + esc(b.cover) + '" alt="Cover of ' + esc(b.title) + '" loading="lazy" onerror="this.parentNode&&this.parentNode.classList.remove(\'has-img\');this.remove()">' : '';
     return '<div class="cover' + (b.cover ? ' has-img' : '') + '" style="background:linear-gradient(155deg,' + c + ',' + c + 'cc 55%,#1f1c52)">' + img + '<span class="t">' + esc(b.title) + '</span><span class="a">' + esc(b.author || '') + '</span></div>';
   }
+  function buyHtml(b) {
+    var n = basket[b.id] || 0;
+    var ctl = b.placeholder ? '<span class="pill tba">Coming soon</span>' : b.soldOut ? '<span class="pill tba">Sold out</span>' : (n ? '<div class="qty"><button type="button" data-q="-1" data-id="' + b.id + '" aria-label="Fewer">−</button><span>' + n + '</span><button type="button" data-q="1" data-id="' + b.id + '" aria-label="More">+</button></div>' : '<button type="button" class="btn btn-p add" data-add="' + b.id + '">Add</button>');
+    return '<span class="price' + (b.price ? '' : ' ask') + '">' + (b.price ? naira(b.price) : (b.placeholder ? 'Price to come' : 'Price on request')) + '</span>' + ctl;
+  }
+  /* update only the controls of each card, never rebuild the shelf (no blinking, no image reloads) */
+  function syncShelf(id) {
+    if (!shelf) return;
+    $$('.book', shelf).forEach(function (card) {
+      var bid = card.getAttribute('data-bid'); if (id && bid !== id) return;
+      var b = BOOKS.filter(function (x) { return x.id === bid; })[0]; if (!b) return;
+      var buy = $('.buy', card); var f = document.activeElement; var had = f && buy.contains(f) ? f.getAttribute('data-add') ? 'a' : f.getAttribute('data-q') : null;
+      buy.innerHTML = buyHtml(b);
+      if (had) { var t = had === 'a' ? $('[data-q="1"]', buy) : $('[data-q="' + had + '"]', buy); (t || $('button', buy)) && (t || $('button', buy)).focus({ preventScroll: true }); }
+    });
+  }
   function drawShelf(d) {
     var cats = ['All'].concat(d.categories || []);
     var fb = $('#bfilters'); var cur = 'All', q = '';
@@ -220,8 +236,7 @@
       var lim = Number(shelf.getAttribute('data-limit')) || 0; if (lim) items = items.slice(0, lim);
       var html = items.map(function (b, i) {
         var n = basket[b.id] || 0;
-        var ctl = b.placeholder ? '<span class="pill tba">Coming soon</span>' : b.soldOut ? '<span class="pill tba">Sold out</span>' : (n ? '<div class="qty"><button type="button" data-q="-1" data-id="' + b.id + '" aria-label="Fewer">−</button><span>' + n + '</span><button type="button" data-q="1" data-id="' + b.id + '" aria-label="More">+</button></div>' : '<button type="button" class="btn btn-p add" data-add="' + b.id + '">Add</button>');
-        return '<article class="book">' + cover(b, i) + '<div class="body"><h3>' + esc(b.title) + '</h3><div class="by">' + esc(b.author || '') + '</div><div class="meta">' + [b.category, b.age ? 'Ages ' + b.age : ''].filter(Boolean).map(esc).join(' &middot; ') + '</div><div class="buy"><span class="price' + (b.price ? '' : ' ask') + '">' + (b.price ? naira(b.price) : (b.placeholder ? 'Price to come' : 'Price on request')) + '</span>' + ctl + '</div></div></article>';
+        return '<article class="book" data-bid="' + esc(b.id) + '">' + cover(b, i) + '<div class="body"><h3>' + esc(b.title) + '</h3><div class="by">' + esc(b.author || '') + '</div><div class="meta">' + [b.category, b.age ? 'Ages ' + b.age : ''].filter(Boolean).map(esc).join(' &middot; ') + '</div><div class="buy">' + buyHtml(b) + '</div></div></article>';
       }).join('');
       shelf.innerHTML = html || '<div class="empty" style="grid-column:1/-1">No books match your search. <a href="' + CFG.base + 'contact.html?topic=Bookshop#enquire">Ask us for a title</a>.</div>';
     }
@@ -232,8 +247,42 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]'); var q = e.target.closest('[data-q]');
-    if (a) { basket[a.getAttribute('data-add')] = 1; saveBasket(); shelf && shelf._draw && shelf._draw(); }
-    if (q) { var id = q.getAttribute('data-id'); basket[id] = (basket[id] || 0) + Number(q.getAttribute('data-q')); if (basket[id] <= 0) delete basket[id]; saveBasket(); shelf && shelf._draw && shelf._draw(); }
+    if (a) { basket[a.getAttribute('data-add')] = 1; saveBasket(); syncShelf(a.getAttribute('data-add')); }
+    if (q) { var id = q.getAttribute('data-id'); basket[id] = (basket[id] || 0) + Number(q.getAttribute('data-q')); if (basket[id] <= 0) delete basket[id]; saveBasket(); syncShelf(id); }
+  });
+
+
+  /* ---------- reusable carousel (gallery + testimonials) ---------- */
+  $$('[data-testimonials]').forEach(function (section) { section.hidden = !$('.car-slide:not(.ph-card)', section); });
+  $$('[data-car]').forEach(function (car) {
+    var track = $('.car-track', car); if (!track) return;
+    var dots = $('.car-dots', car), prev = $('.car-prev', car), next = $('.car-next', car);
+    var motionQuery = matchMedia('(prefers-reduced-motion: reduce)'), reduce = motionQuery.matches;
+    var delay = Number(car.getAttribute('data-every')) || 4500, last = 0, hover = false, timer = null, pages = 1, step = 1, idx = 0;
+    function slides() { return $$('.car-slide', track).filter(function (s) { return s.offsetParent !== null; }); }
+    function measure() {
+      var s = slides(); if (!s.length) { pages = 1; return; }
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0; step = s[0].getBoundingClientRect().width + gap;
+      var max = track.scrollWidth - track.clientWidth; pages = max > 4 ? Math.round(max / step) + 1 : 1; if (pages > s.length) pages = s.length;
+      car.classList.toggle('static', pages < 2);
+      if (dots) { if (dots.children.length !== pages) dots.innerHTML = Array.apply(null, Array(pages)).map(function (_, i) { return '<button type="button" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join(''); mark(); }
+    }
+    function mark() { idx = Math.max(0, Math.min(pages - 1, Math.round(track.scrollLeft / step))); if (dots) Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === idx); if (i === idx) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); }
+    function go(i, smooth) { i = (i + pages) % pages; var max = track.scrollWidth - track.clientWidth; track.scrollTo({ left: Math.min(max, i * step), behavior: smooth === false || reduce ? 'auto' : 'smooth' }); }
+    var raf; track.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(mark); }, { passive: true });
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (ev) { car.addEventListener(ev, function () { last = Date.now(); }, { passive: true }); });
+    car.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; }); car.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hover = false; });
+    car.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') hover = false; });
+    car.addEventListener('touchend', function () { last = Date.now(); }, { passive: true });
+    car.addEventListener('keydown', function (e) { if (!/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return; e.preventDefault(); last = Date.now(); go(e.key === 'Home' ? 0 : e.key === 'End' ? pages - 1 : idx + (e.key === 'ArrowRight' ? 1 : -1)); });
+    motionQuery.addEventListener('change', function () { reduce = motionQuery.matches; clearInterval(timer); timer = null; start(); });
+    dots && dots.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; last = Date.now(); go(Array.prototype.indexOf.call(dots.children, b)); });
+    prev && prev.addEventListener('click', function () { last = Date.now(); go(idx - 1); }); next && next.addEventListener('click', function () { last = Date.now(); go(idx + 1); });
+    function tick() { if (reduce || document.hidden || hover || pages < 2) return; if (Date.now() - last < delay) return; var r = car.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; go(idx + 1); }
+    function start() { if (!timer && !reduce) timer = setInterval(tick, delay); }
+    window.addEventListener('resize', function () { measure(); });
+    $$('img', track).forEach(function (im) { im.addEventListener('load', measure); });
+    measure(); start(); setTimeout(measure, 600);
   });
 
   /* ---------- forms: deliver to the Hub email ---------- */
@@ -266,7 +315,7 @@
   }
   var bf = $('#bform');
   if (bf) {
-    bf.addEventListener('submit', function (e) { e.preventDefault(); var fl = {}; $$('input[name],select[name],textarea[name]', bf).forEach(function (el) { if (!el.closest('.hp') && el.value) fl[el.name] = el.value; }); fl.Order = orderText(); send(bf, 'Book order request – ' + fl.Name, fl, function () { basket = {}; saveBasket(); shelf && shelf._draw && shelf._draw(); }); });
+    bf.addEventListener('submit', function (e) { e.preventDefault(); var fl = {}; $$('input[name],select[name],textarea[name]', bf).forEach(function (el) { if (!el.closest('.hp') && el.value) fl[el.name] = el.value; }); fl.Order = orderText(); send(bf, 'Book order request – ' + fl.Name, fl, function () { basket = {}; saveBasket(); syncShelf(); }); });
     var bw = $('#bwa'); bw && bw.addEventListener('click', function () { var n = $('input[name=Name]', bf).value; bw.href = wa('Hello D\'Marie Vivre. I would like to order these books:\n' + orderText() + (n ? '\n– ' + n : '')); });
   }
   var nf = $('#notify');
