@@ -221,7 +221,7 @@
       var html = items.map(function (b, i) {
         var n = basket[b.id] || 0;
         var ctl = b.placeholder ? '<span class="pill tba">Coming soon</span>' : b.soldOut ? '<span class="pill tba">Sold out</span>' : (n ? '<div class="qty"><button type="button" data-q="-1" data-id="' + b.id + '" aria-label="Fewer">−</button><span>' + n + '</span><button type="button" data-q="1" data-id="' + b.id + '" aria-label="More">+</button></div>' : '<button type="button" class="btn btn-p add" data-add="' + b.id + '">Add</button>');
-        return '<article class="book">' + cover(b, i) + '<div class="body"><h3>' + esc(b.title) + '</h3><div class="by">' + esc(b.author || '') + '</div><div class="tags">' + (b.category ? '<span>' + esc(b.category) + '</span>' : '') + (b.age ? '<span>Ages ' + esc(b.age) + '</span>' : '') + '</div><div class="buy"><span class="price' + (b.price ? '' : ' ask') + '">' + (b.price ? naira(b.price) : (b.placeholder ? 'Price to come' : 'Ask for price')) + '</span>' + ctl + '</div></div></article>';
+        return '<article class="book">' + cover(b, i) + '<div class="body"><h3>' + esc(b.title) + '</h3><div class="by">' + esc(b.author || '') + '</div><div class="meta">' + [b.category, b.age ? 'Ages ' + b.age : ''].filter(Boolean).map(esc).join(' &middot; ') + '</div><div class="buy"><span class="price' + (b.price ? '' : ' ask') + '">' + (b.price ? naira(b.price) : (b.placeholder ? 'Price to come' : 'Price on request')) + '</span>' + ctl + '</div></div></article>';
       }).join('');
       shelf.innerHTML = html || '<div class="empty" style="grid-column:1/-1">No books match your search. <a href="' + CFG.base + 'contact.html?topic=Bookshop#enquire">Ask us for a title</a>.</div>';
     }
