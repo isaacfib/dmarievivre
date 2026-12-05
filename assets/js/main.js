@@ -44,10 +44,14 @@
     playHero();
   }
   if (art && hd) {
-    art.addEventListener('mouseenter', function () { hovering = true; playHero(); });
-    art.addEventListener('mouseleave', function () { hovering = false; playHero(); });
-    art.addEventListener('focusin', function () { focused = true; playHero(); });
-    art.addEventListener('focusout', function (e) { focused = art.contains(e.relatedTarget); playHero(); });
+    /* Touch must not leave autoplay stuck in hover or focus pause. */
+    var keyboardFocus = false;
+    art.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; playHero(); } });
+    art.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovering = false; playHero(); } });
+    document.addEventListener('keydown', function () { keyboardFocus = true; });
+    art.addEventListener('pointerdown', function (e) { keyboardFocus = false; focused = false; if (e.pointerType !== 'mouse') hovering = false; playHero(); });
+    art.addEventListener('focusin', function () { focused = keyboardFocus; playHero(); });
+    art.addEventListener('focusout', function (e) { focused = keyboardFocus && art.contains(e.relatedTarget); playHero(); });
     art.addEventListener('keydown', function (e) {
       if (!live.length || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
       e.preventDefault();
@@ -203,7 +207,7 @@
   function cover(b, i) {
     var c = PAL[(b.hue != null ? b.hue : i) % PAL.length];
     if (b.placeholder) return '<div class="cover ph-cover"><span class="t">' + esc(b.title) + '</span><span class="a">Cover placeholder</span></div>';
-    var img = b.cover ? '<img src="' + esc(b.cover) + '" alt="Cover of ' + esc(b.title) + '" loading="lazy" onerror="this.remove();this.parentNode&&this.parentNode.classList.remove(\'has-img\')">' : '';
+    var img = b.cover ? '<img src="' + esc(b.cover) + '" alt="Cover of ' + esc(b.title) + '" loading="lazy" onerror="this.parentNode&&this.parentNode.classList.remove(\'has-img\');this.remove()">' : '';
     return '<div class="cover' + (b.cover ? ' has-img' : '') + '" style="background:linear-gradient(155deg,' + c + ',' + c + 'cc 55%,#1f1c52)">' + img + '<span class="t">' + esc(b.title) + '</span><span class="a">' + esc(b.author || '') + '</span></div>';
   }
   function drawShelf(d) {

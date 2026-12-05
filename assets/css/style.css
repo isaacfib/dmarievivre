@@ -414,6 +414,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 @media(max-width:699px){.hero-dots{right:12px;bottom:18px}}
 @media(prefers-reduced-motion:reduce){.hero-art .hero-photo{transition:none}}
 
+.book .sub{font-size:.8rem;color:var(--ink-2);margin:2px 0 0;line-height:1.35}
 .hero-art .hero-photo:not(.loaded):not(.on){visibility:hidden}
 .hero-dots[hidden]{display:none}
 .hero-dots button:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.cover.has-img .t,.cover.has-img .a{display:none}

@@ -7,6 +7,61 @@
  ],
  "books": [
   {
+   "id": "reading-booster-2-5",
+   "title": "Reading Booster for Early Readers (Ages 2 to 5)",
+   "author": "Mary Bosede Okunloye",
+   "category": "Learning",
+   "age": "2-5",
+   "price": null,
+   "hue": 0,
+   "cover": "assets/images/books/rb-2-5.jpg",
+   "sub": ""
+  },
+  {
+   "id": "reading-booster-2-4",
+   "title": "Reading Booster for Early Readers (Ages 2 to 4)",
+   "author": "Mary Okunloye",
+   "category": "Learning",
+   "age": "2-4",
+   "price": null,
+   "hue": 0,
+   "cover": "assets/images/books/rb-2-4.jpg",
+   "sub": ""
+  },
+  {
+   "id": "starter-1",
+   "title": "Reading Booster Starter, Book 1",
+   "author": "Mary Bosede Okunloye",
+   "category": "Learning",
+   "age": "",
+   "price": null,
+   "hue": 0,
+   "cover": "assets/images/books/starter-1.jpg",
+   "sub": "A phonics learning pack for early first readers"
+  },
+  {
+   "id": "starter-2",
+   "title": "Reading Booster Starter, Book 2",
+   "author": "Mary Bosede Okunloye",
+   "category": "Learning",
+   "age": "",
+   "price": null,
+   "hue": 0,
+   "cover": "assets/images/books/starter-2.jpg",
+   "sub": "A phonics learning pack for early first readers"
+  },
+  {
+   "id": "starter-3",
+   "title": "Reading Booster Starter, Book 3",
+   "author": "Mary Bosede Okunloye",
+   "category": "Learning",
+   "age": "",
+   "price": null,
+   "hue": 0,
+   "cover": "assets/images/books/starter-3.jpg",
+   "sub": "A phonics learning pack for early first readers"
+  },
+  {
    "id": "monkey-one-hand",
    "title": "The Monkey With One Hand",
    "author": "Fortune Okunloye",
@@ -14,7 +69,8 @@
    "age": "3-10",
    "price": null,
    "hue": 0,
-   "cover": "https://dmarievivre.org/wp-content/uploads/2024/03/The-Monkey-With-One-Hand-Fortune-Okunloye-2.jpg"
+   "cover": "https://dmarievivre.org/wp-content/uploads/2024/03/The-Monkey-With-One-Hand-Fortune-Okunloye-2.jpg",
+   "sub": ""
   },
   {
    "id": "placeholder-01",
@@ -74,66 +130,6 @@
    "age": "",
    "price": null,
    "hue": 6,
-   "placeholder": true
-  },
-  {
-   "id": "placeholder-07",
-   "title": "Book title 07",
-   "author": "Author to come",
-   "category": "Faith & Values",
-   "age": "",
-   "price": null,
-   "hue": 7,
-   "placeholder": true
-  },
-  {
-   "id": "placeholder-08",
-   "title": "Book title 08",
-   "author": "Author to come",
-   "category": "Parents",
-   "age": "",
-   "price": null,
-   "hue": 8,
-   "placeholder": true
-  },
-  {
-   "id": "placeholder-09",
-   "title": "Book title 09",
-   "author": "Author to come",
-   "category": "Storybooks",
-   "age": "",
-   "price": null,
-   "hue": 9,
-   "placeholder": true
-  },
-  {
-   "id": "placeholder-10",
-   "title": "Book title 10",
-   "author": "Author to come",
-   "category": "Learning",
-   "age": "",
-   "price": null,
-   "hue": 10,
-   "placeholder": true
-  },
-  {
-   "id": "placeholder-11",
-   "title": "Book title 11",
-   "author": "Author to come",
-   "category": "Faith & Values",
-   "age": "",
-   "price": null,
-   "hue": 11,
-   "placeholder": true
-  },
-  {
-   "id": "placeholder-12",
-   "title": "Book title 12",
-   "author": "Author to come",
-   "category": "Parents",
-   "age": "",
-   "price": null,
-   "hue": 12,
    "placeholder": true
   }
  ]
